@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "projetogata-01-salario-minimo"
+version = "0.1.0"
+description = "Missão Salário Mínimo — Análise preditiva da situação financeira de quem vive com salário mínimo no Brasil"
+authors = ["Vanessa Faria"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pandas = "*"
+numpy = "*"
+plotly = "*"
+statsmodels = "*"
+requests = "*"
+python-dotenv = "*"
+kaleido = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.1.1,<10.0.0)",
+    "pytest-mock (>=3.15.1,<4.0.0)"
+]
