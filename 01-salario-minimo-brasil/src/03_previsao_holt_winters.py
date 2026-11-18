@@ -76,21 +76,18 @@ def salvar_previsao(serie_historica: pd.Series, previsao: pd.Series) -> pd.DataF
 
     df_completo = pd.concat([df_hist, df_prev], ignore_index=True)
 
-    # Intervalo de confiança simples (±5% da previsão)
-    df_completo['limite_superior'] = df_completo.apply(
-        lambda r: r['valor'] * 1.05 if r['tipo'] == 'previsão' else None, axis=1
-    )
-    df_completo['limite_inferior'] = df_completo.apply(
-        lambda r: r['valor'] * 0.95 if r['tipo'] == 'previsão' else None, axis=1
-    )
+    # Intervalo de confiança simples (±5% da previsão) vetorizado via NumPy
+    is_prev = df_completo['tipo'] == 'previsão'
+    df_completo['limite_superior'] = np.where(is_prev, (df_completo['valor'] * 1.05).round(2), np.nan)
+    df_completo['limite_inferior'] = np.where(is_prev, (df_completo['valor'] * 0.95).round(2), np.nan)
 
     caminho = os.path.join(DATA_DIR, 'previsao_poder_compra.csv')
     df_completo.to_csv(caminho, index=False)
     
     print(f"\n📈 DESTINY — PREVISÃO PARA OS PRÓXIMOS 12 MESES:")
-    for _, row in df_completo[df_completo['tipo'] == 'previsão'].iterrows():
-        mes = row['data'].strftime('%b/%Y') if hasattr(row['data'], 'strftime') else str(row['data'])[:7]
-        print(f"   {mes}: R$ {row['valor']:.2f}")
+    for row in df_completo[is_prev].itertuples(index=False):
+        mes = row.data.strftime('%b/%Y') if hasattr(row.data, 'strftime') else str(row.data)[:7]
+        print(f"   {mes}: R$ {row.valor:.2f}")
 
     return df_completo
 
